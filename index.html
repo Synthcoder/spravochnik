@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Справочник — Вопрос 3 (Билеты 1–24)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      min-height: 100vh;
+    }
+    aside {
+      background: #111827;
+      border-right: 1px solid #1e293b;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+    aside h1 { font-size: 17px; margin: 0; color: #f8fafc; }
+    .sub { font-size: 12px; color: #94a3b8; margin: 0; }
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 13px;
+    }
+    .ticket-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+    .ticket-btn {
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+      background: #1e293b;
+      color: #e2e8f0;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1.3;
+    }
+    .ticket-btn:hover { background: #334155; }
+    .ticket-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+      font-weight: bold;
+    }
+    main { padding: 24px 32px; max-width: 960px; width: 100%; }
+    .badge {
+      display: inline-block;
+      background: #0369a1;
+      color: #e0f2fe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    h2 { margin: 0 0 16px 0; font-size: 24px; color: #f8fafc; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .card h3 { margin: 0 0 10px 0; font-size: 15px; color: #7dd3fc; }
+    .card p, .card li { margin: 0 0 6px 0; font-size: 14px; line-height: 1.5; }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .copy-btn {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .copy-btn:hover { background: #0369a1; }
+    pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: 8px;
+      background: #020617;
+      color: #e2e8f0;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.45;
+      font-family: Consolas, "Courier New", monospace;
+    }
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .nav-btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    @media (max-width: 780px) {
+      body { grid-template-columns: 1fr; }
+      aside { position: static; max-height: 300px; }
+      main { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <h1>Справочник: Вопрос 3</h1>
+    <p class="sub">ПМ.12В МДК.12.02 · ИС-41 · 24 билета</p>
+    <input id="search" type="text" placeholder="Поиск по номеру, файлу или тегу..." autocomplete="off">
+    <select id="moduleFilter">
+      <option value="all">Все модули (1–6)</option>
+      <option value="1">Модуль 1 (HTTP, URL, DNS, пути)</option>
+      <option value="2">Модуль 2 (HTML)</option>
+      <option value="3">Модуль 3 (CSS основы)</option>
+      <option value="4">Модуль 4 (Flex, Grid, адаптив)</option>
+      <option value="5">Модуль 5 (JS основы)</option>
+      <option value="6">Модуль 6 (JS DOM и события)</option>
+    </select>
+    <div id="ticketList" class="ticket-list"></div>
+  </aside>
+
+  <main>
+    <span id="badge" class="badge"></span>
+    <h2 id="title"></h2>
+
+    <div class="card">
+      <h3>Как сделать (пошагово)</h3>
+      <ol id="steps"></ol>
+    </div>
+
+    <div class="card">
+      <div class="code-head">
+        <h3 style="margin:0;">Готовое решение / команды</h3>
+        <button id="copyBtn" class="copy-btn">Копировать</button>
+      </div>
+      <pre id="code"></pre>
+    </div>
+
+    <div class="card">
+      <h3>Пояснение по коду</h3>
+      <p id="explain"></p>
+    </div>
+
+    <div class="nav-row">
+      <button id="prevBtn" class="nav-btn">← Предыдущий билет</button>
+      <button id="nextBtn" class="nav-btn">Следующий билет →</button>
+    </div>
+  </main>
+
+  <script>
+    const END_SCRIPT = "<" + "/script>";
+
+    const tickets = [
+      {
+        num: 1,
+        mod: "2",
+        title: "Билет № 1 — page.html",
+        steps: [
+          "Переименуйте заготовку page-start.html в page.html.",
+          "Внутри <body> замените комментарий на <h1>, <p> и <ul> с тремя <li>.",
+          "Сохраните файл (Ctrl + S) и откройте двойным кликом в браузере."
+        ],
+        code: [
+          "<!DOCTYPE html>",
+          '<html lang="ru">',
+          "<head>",
+          '  <meta charset="utf-8">',
+          "  <title>Моя страница</title>",
+          "</head>",
+          "<body>",
+          "  <h1>Мой сайт</h1>",
+          "  <p>Учебная страница для подготовки к экзамену по веб-разработке.</p>",
+          "  <ul>",
+          "    <li>Интерстеллар</li>",
+          "    <li>Начало</li>",
+          "    <li>Матрица</li>",
+          "  </ul>",
+          "</body>",
+          "</html>"
+        ].join("\n"),
+        explain: "<h1> задаёт главный заголовок, <p> создаёт абзац текста, <ul> объявляет маркированный список с точками, а каждый <li> внутри него задаёт один пункт."
+      },
+      {
+        num: 2,
+        mod: "3",
+        title: "Билет № 2 — card.html и style.css",
+        steps: [
+          "Оставьте card.html и создайте рядом файл style.css (в нижнем регистре).",
+          "Добавьте правила для body, .card и h1 и сохраните оба файла.",
+          "Откройте card.html в браузере и проверьте цвета, рамку и отступ."
+        ],
+        code: [
+          "/* Файл: style.css */",
+          "body {",
+          "  background-color: #f1f5f9;",
+          "}",
+          "",
+          ".card {",
+          "  background-color: #ffffff;",
+          "  padding: 16px;",
+          "  border: 2px solid #cbd5e1;",
+          "}",
+          "",
+          "h1 {",
+          "  color: #0071e3;",
+          "}"
+        ].join("\n"),
+        explain: "body задаёт светло-серый фон страницы, класс .card добавляет белую заливку, внутренний отступ padding: 16px и рамку border: 2px solid #cbd5e1, а селектор h1 красит заголовок в синий #0071e3."
+      },
+      {
+        num: 3,
+        mod: "5",
+        title: "Билет № 3 — test.html и app.js",
+        steps: [
+          "Создайте рядом с test.html файл app.js.",
+          "Запишите в app.js два вызова console.log(...).",
+          "Откройте test.html, нажмите F12 → вкладка Console и покажите вывод."
+        ],
+        code: [
+          "// Файл: app.js",
+          'console.log("Привет, ИС-41!");',
+          "console.log(10 + 5);"
+        ].join("\n"),
+        explain: 'Первый console.log печатает строку в кавычках, а второй вычисляет сумму чисел 10 + 5 и выводит число 15. Файл подключается тегом <script src="app.js">' + END_SCRIPT + "."
+      },
+      {
+        num: 4,
+        mod: "6",
+        title: "Билет № 4 — click.html",
+        steps: [
+          "Внутри <script> найдите элементы #title и #btn через getElementById.",
+          "Повесьте обработчик события click на кнопку #btn.",
+          "Откройте click.html и нажмите на кнопку — текст заголовка сменится."
+        ],
+        code: [
+          "<!DOCTYPE html>",
+          '<html lang="ru">',
+          '<head><meta charset="utf-8"><title>Клик</title></head>',
+          "<body>",
+          '  <h2 id="title">Ожидание...</h2>',
+          '  <button id="btn">Нажми меня</button>',
+          "  <script>",
+          "    const title = document.getElementById('title');",
+          "    const btn = document.getElementById('btn');",
+          "",
+          "    btn.addEventListener('click', () => {",
+          "      title.textContent = 'Кнопка нажата!';",
+          "    });",
+          "  " + END_SCRIPT,
+          "</body>",
+          "</html>"
+        ].join("\n"),
+        explain: "getElementById находит теги по id, addEventListener('click', ...) запускает функцию при нажатии мыши, а title.textContent меняет текст внутри <h2>."
+      },
+      {
+        num: 5,
+        mod: "2",
+        title: "Билет № 5 — links.html",
+        steps: [
+          "Переименуйте links-start.html в links.html.",
+          "Под <h1> вставьте <img> с src и обязательным alt (без интернета используйте локальный photo.jpg).",
+          'Добавьте две ссылки <a>, у первой укажите target="_blank".'
+        ],
+        code: [
+          "<!DOCTYPE html>",
+          '<html lang="ru">',
+          '<head><meta charset="utf-8"><title>Ссылки и фото</title></head>',
+          "<body>",
+          "  <h1>Мои ссылки</h1>",
+          '  <img src="photo.jpg" alt="Учебная иллюстрация">',
+          '  <p><a href="https://ya.ru" target="_blank" rel="noopener noreferrer">Открыть Яндекс в новой вкладке</a></p>',
+          '  <p><a href="https://github.com">Перейти на GitHub</a></p>',
+          "</body>",
+          "</html>"
+        ].join("\n"),
+        explain: 'Атрибут src указывает путь к изображению, alt задаёт резервный текст, href хранит адрес ссылки, а target="_blank" открывает страницу в новой вкладке.'
+      },
+      {
+        num: 6,
+        mod: "3",
+        title: "Билет № 6 — box.html",
+        steps: [
+          "Откройте box.html и найдите правило .box внутри <style>.",
+          "Допишите padding, margin, border-radius и text-align.",
+          "Сохраните и обновите страницу — блок встанет по центру."
+        ],
+        code: [
+          ".box {",
+          "  width: 320px;",
+          "  background: #e0f2fe;",
+          "  border: 2px solid #0284c7;",
+          "  padding: 20px;",
+          "  margin: 30px auto;",
+          "  border-radius: 12px;",
+          "  text-align: center;",
+          "}"
+        ].join("\n"),
+        explain: "padding: 20px добавляет внутренний отступ, margin: 30px auto задаёт отступ сверху/снизу 30px и центрирует блок фиксированной ширины по горизонтали, border-radius скругляет углы, text-align центрирует текст."
+      },
+      {
+        num: 7,
+        mod: "4",
+        title: "Билет № 7 — row.html",
+        steps: [
+          "Добавьте в <style> правило .row с display: flex и gap: 16px.",
+          "Ниже добавьте @media (max-width: 600px) с flex-direction: column.",
+          "Сузьте окно браузера ниже 600px (или в F12) и покажите переход в столбик."
+        ],
+        code: [
+          ".row {",
+          "  display: flex;",
+          "  gap: 16px;",
+          "}",
+          ".card {",
+          "  padding: 16px;",
+          "  background: #f1f5f9;",
+          "  border: 1px solid #cbd5e1;",
+          "  flex: 1;",
+          "}",
+          "@media (max-width: 600px) {",
+          "  .row {",
+          "    flex-direction: column;",
+          "  }",
+          "}"
+        ].join("\n"),
+        explain: "display: flex выстраивает карточки в строку, gap: 16px добавляет промежутки между ними, а медиазапрос при ширине до 600px меняет направление оси на вертикальное (column)."
+      },
+      {
+        num: 8,
+        mod: "6",
+        title: "Билет № 8 — greet.html",
+        steps: [
+          "В <script> получите #name, #go и #out.",
+          "В обработчике click прочитайте nameInput.value.trim() и проверьте пустую строку.",
+          "Проверьте два запуска: с пустым полем и с введённым именем."
+        ],
+        code: [
+          "const nameInput = document.getElementById('name');",
+          "const goBtn = document.getElementById('go');",
+          "const out = document.getElementById('out');",
+          "",
+          "goBtn.addEventListener('click', () => {",
+          "  const name = nameInput.value.trim();",
+          "  if (name === '') {",
+          "    out.textContent = 'Введите имя';",
+          "  } else {",
+          "    out.textContent = 'Привет, ' + name + '!';",
+          "  }",
+          "});"
+        ].join("\n"),
+        explain: ".value читает текст поля ввода, .trim() убирает пробелы по краям, строгое сравнение === '' ловит пустой ввод, а textContent безопасно выводит результат на страницу."
+      },
+      {
+        num: 9,
+        mod: "1",
+        title: "Билет № 9 — http.txt и вкладка Network",
+        steps: [
+          "Назовите преподавателю 3 параметра из файла http.txt.",
+          "Откройте любую страницу, нажмите F12 → Network и обновите её (F5).",
+          "Покажите столбец Status со значением 200 напротив запроса документа."
+        ],
+        code: [
+          "HTTP/1.1 200 OK",
+          "Content-Type: text/html; charset=utf-8",
+          "Content-Length: 1520"
+        ].join("\n"),
+        explain: "200 OK — успешный код ответа сервера; text/html; charset=utf-8 — тип содержимого (HTML в кодировке UTF-8); 1520 — размер тела ответа в байтах."
+      },
+      {
+        num: 10,
+        mod: "3",
+        title: "Билет № 10 — hover.html",
+        steps: [
+          "Добавьте плавный переход transition в правило .btn.",
+          "Ниже добавьте селектор .btn:hover с фоном #005bb5 и cursor: pointer.",
+          "Обновите страницу и наведите курсор на кнопку."
+        ],
+        code: [
+          ".btn {",
+          "  padding: 12px 24px;",
+          "  background: #0071e3;",
+          "  color: #ffffff;",
+          "  border: none;",
+          "  border-radius: 8px;",
+          "  transition: background-color 0.2s ease;",
+          "}",
+          ".btn:hover {",
+          "  background: #005bb5;",
+          "  cursor: pointer;",
+          "}"
+        ].join("\n"),
+        explain: "transition делает смену цвета плавной за 0.2 секунды, а псевдокласс :hover применяется при наведении мыши и превращает курсор в указатель."
+      },
+      {
+        num: 11,
+        mod: "4",
+        title: "Билет № 11 — grid.html",
+        steps: [
+          "Добавьте правило .grid с двумя равными колонками 1fr 1fr и gap: 12px.",
+          "Добавьте @media (max-width: 600px) со значением grid-template-columns: 1fr.",
+          "Проверьте сетку 2×2 на ПК и 1 столбец при ширине меньше 600px."
+        ],
+        code: [
+          ".grid {",
+          "  display: grid;",
+          "  grid-template-columns: 1fr 1fr;",
+          "  gap: 12px;",
+          "}",
+          ".box {",
+          "  padding: 20px;",
+          "  background: #dcfce7;",
+          "  border: 1px solid #86efac;",
+          "}",
+          "@media (max-width: 600px) {",
+          "  .grid {",
+          "    grid-template-columns: 1fr;",
+          "  }",
+          "}"
+        ].join("\n"),
+        explain: "display: grid включает сеточную раскладку, 1fr 1fr делит ширину на 2 равные доли, gap: 12px задаёт зазоры, а на узких экранах медиазапрос оставляет одну колонку."
+      },
+      {
+        num: 12,
+        mod: "6",
+        title: "Билет № 12 — theme.html",
+        steps: [
+          "Найдите кнопку #toggle внутри <script>.",
+          "Повесьте событие click и вызовите document.body.classList.toggle('dark').",
+          "Нажмите кнопку дважды, чтобы показать смену темы туда и обратно."
+        ],
+        code: [
+          "const toggleBtn = document.getElementById('toggle');",
+          "toggleBtn.addEventListener('click', () => {",
+          "  document.body.classList.toggle('dark');",
+          "});"
+        ].join("\n"),
+        explain: "classList.toggle('dark') добавляет класс dark к <body>, если его нет, и снимает при повторном клике, переключая готовые CSS-стили body.dark."
+      },
+      {
+        num: 13,
+        mod: "1",
+        title: "Билет № 13 — broken.html и style.css",
+        steps: [
+          'Замените путь file:///C:/Users/Student/Style.css в <link> на href="style.css".',
+          "Убедитесь, что файл рядом называется style.css в нижнем регистре.",
+          "Откройте F12 → Network, нажмите F5 и покажите статус 200 у style.css."
+        ],
+        code: '<link rel="stylesheet" href="style.css">',
+        explain: "Относительный путь ищет style.css в той же папке, что и HTML-файл, и не ломается на другом компьютере или сервере с учётом регистра букв."
+      },
+      {
+        num: 14,
+        mod: "3",
+        title: "Билет № 14 — index.html и style.css",
+        steps: [
+          'В <head> файла index.html добавьте <link rel="stylesheet" href="style.css">.',
+          "Создайте рядом style.css со шрифтом Arial, sans-serif, размером 18px и отменой подчёркивания ссылок.",
+          "Сохраните оба файла и откройте index.html в браузере."
+        ],
+        code: [
+          "/* В <head> файла index.html: */",
+          '<link rel="stylesheet" href="style.css">',
+          "",
+          "/* Файл: style.css */",
+          "body {",
+          "  font-family: Arial, sans-serif;",
+          "  font-size: 18px;",
+          "}",
+          "",
+          "a {",
+          "  text-decoration: none;",
+          "}"
+        ].join("\n"),
+        explain: "font-family задаёт шрифт Arial (или запасной sans-serif), font-size устанавливает размер текста 18px, а text-decoration: none убирает подчёркивание у всех тегов <a>."
+      },
+      {
+        num: 15,
+        mod: "4",
+        title: "Билет № 15 — mobile.html",
+        steps: [
+          "Добавьте в <head> метатег viewport.",
+          "В правиле .banner замените width: 700px на max-width: 100%.",
+          "Включите F12 → Device Toolbar (ширина 360px) и покажите отсутствие горизонтальной прокрутки."
+        ],
+        code: [
+          '<meta name="viewport" content="width=device-width, initial-scale=1">',
+          "<style>",
+          "  .banner {",
+          "    max-width: 100%;",
+          "    padding: 16px;",
+          "    background: #bae6fd;",
+          "    box-sizing: border-box;",
+          "  }",
+          "</style>"
+        ].join("\n"),
+        explain: "Метатег viewport подстраивает ширину страницы под экран телефона, max-width: 100% не даёт блоку вылезти за край, а box-sizing: border-box включает padding внутрь этой ширины."
+      },
+      {
+        num: 16,
+        mod: "5",
+        title: "Билет № 16 — sum.html",
+        steps: [
+          "Замените const sum = a + b; на сложение через Number(a) + Number(b).",
+          "Добавьте условие if (sum > 15), дописывающее « — Больше 15».",
+          "Откройте sum.html и проверьте вывод «20 — Больше 15»."
+        ],
+        code: [
+          'const a = "12";',
+          'const b = "8";',
+          "const sum = Number(a) + Number(b);",
+          "let text = String(sum);",
+          "",
+          "if (sum > 15) {",
+          '  text += " — Больше 15";',
+          "}",
+          "",
+          "document.getElementById('res').textContent = text;"
+        ].join("\n"),
+        explain: 'Без Number(...) оператор + склеивает строки "12" и "8" в "128". Явное преобразование даёт число 20, после чего условие if добавляет поясняющую фразу.'
+      },
+      {
+        num: 17,
+        mod: "1",
+        title: "Билет № 17 — команда nslookup github.io",
+        steps: [
+          "Откройте cmd или PowerShell.",
+          "Выполните команду nslookup github.io и нажмите Enter.",
+          "Покажите IP-адреса в блоке Addresses и объясните роль DNS."
+        ],
+        code: "nslookup github.io",
+        explain: "Утилита nslookup опрашивает DNS-сервер, который переводит доменное имя github.io в числовой IP-адрес сервера."
+      },
+      {
+        num: 18,
+        mod: "2",
+        title: "Билет № 18 — table.html",
+        steps: [
+          "Переименуйте table-start.html в table.html.",
+          'Добавьте внутрь <table border="1"> три строки <tr>: одну с <th> и две с <td>.',
+          "Откройте файл в браузере и проверьте таблицу 2×3."
+        ],
+        code: [
+          '<table border="1">',
+          "  <tr>",
+          "    <th>Предмет</th>",
+          "    <th>Оценка</th>",
+          "  </tr>",
+          "  <tr>",
+          "    <td>HTML</td>",
+          "    <td>5</td>",
+          "  </tr>",
+          "  <tr>",
+          "    <td>CSS</td>",
+          "    <td>4</td>",
+          "  </tr>",
+          "</table>"
+        ].join("\n"),
+        explain: '<table> создаёт таблицу, border="1" рисует рамки, <tr> задаёт строку, <th> выделяет ячейки заголовка, а <td> — обычные ячейки данных.'
+      },
+      {
+        num: 19,
+        mod: "4",
+        title: "Билет № 19 — badge.html",
+        steps: [
+          "Добавьте position: relative в правило .card.",
+          "Добавьте position: absolute; top: 10px; right: 10px; в правило .badge.",
+          "Сохраните файл и проверьте положение ярлыка в правом верхнем углу карточки."
+        ],
+        code: [
+          ".card {",
+          "  position: relative;",
+          "  width: 260px;",
+          "  padding: 20px;",
+          "  border: 2px solid #cbd5e1;",
+          "  background: #fff;",
+          "}",
+          ".badge {",
+          "  position: absolute;",
+          "  top: 10px;",
+          "  right: 10px;",
+          "  background: #ef4444;",
+          "  color: #fff;",
+          "  padding: 4px 8px;",
+          "  border-radius: 6px;",
+          "  font-size: 12px;",
+          "}"
+        ].join("\n"),
+        explain: "position: relative на .card задаёт точку отсчёта координат для вложенного элемента, поэтому position: absolute закрепляет .badge внутри угла карточки, а не всего окна."
+      },
+      {
+        num: 20,
+        mod: "5",
+        title: "Билет № 20 — fix.html",
+        steps: [
+          "Откройте исходный fix.html и посмотрите красную ошибку в F12 → Console.",
+          "Замените const price на let price и исправьте опечатку prise на price.",
+          "Обновите страницу — ошибок нет, выводится «Итого: 500»."
+        ],
+        code: [
+          "let price = 400;",
+          "price = price + 100;",
+          "document.getElementById('out').textContent = 'Итого: ' + price;"
+        ].join("\n"),
+        explain: "Переменную const нельзя перезаписывать (TypeError), поэтому нужен let; опечатка prise вместо несуществующей переменной price вызывала ReferenceError."
+      },
+      {
+        num: 21,
+        mod: "1",
+        title: "Билет № 21 — url.txt и раздел Headers",
+        steps: [
+          "Назовите 3 части адреса из url.txt: протокол, домен и параметр.",
+          "Откройте любой сайт, нажмите F12 → Network и обновите страницу (F5).",
+          "Кликните по первому запросу и покажите раздел Headers (Request URL и Request Method)."
+        ],
+        code: [
+          "https://college.ru",
+          "",
+          "Протокол: https",
+          "Домен:    college.ru",
+          "Параметр: course=4"
+        ].join("\n"),
+        explain: "https указывает защищённый протокол, college.ru — доменное имя сервера, а course=4 после знака ? — GET-параметр запроса."
+      },
+      {
+        num: 22,
+        mod: "2",
+        title: "Билет № 22 — form.html",
+        steps: [
+          "Переименуйте form-start.html в form.html.",
+          "Добавьте поля Имя (text, required), Почта (email, required), Сообщение (<textarea>) и кнопку.",
+          "Нажмите «Отправить» с пустыми полями и покажите встроенную подсказку браузера."
+        ],
+        code: [
+          "<form>",
+          "  <p>",
+          "    <label>Имя:<br>",
+          '      <input type="text" name="name" required>',
+          "    </label>",
+          "  </p>",
+          "  <p>",
+          "    <label>Почта:<br>",
+          '      <input type="email" name="email" required>',
+          "    </label>",
+          "  </p>",
+          "  <p>",
+          "    <label>Сообщение:<br>",
+          '      <textarea name="message" rows="4" cols="30"></textarea>',
+          "    </label>",
+          "  </p>",
+          '  <button type="submit">Отправить</button>',
+          "</form>"
+        ].join("\n"),
+        explain: 'Атрибут required блокирует отправку пустого поля, type="email" проверяет формат почты, <textarea> создаёт многострочное поле ввода, а button type="submit" отправляет форму.'
+      },
+      {
+        num: 23,
+        mod: "5",
+        title: "Билет № 23 — loop.html",
+        steps: [
+          "Внутри <script> добавьте цикл for от 1 до 5 с накоплением в total.",
+          "Сохраните файл и откройте loop.html в браузере.",
+          "Проверьте вывод «Сумма от 1 до 5: 15»."
+        ],
+        code: [
+          "let total = 0;",
+          "for (let i = 1; i <= 5; i++) {",
+          "  total += i;",
+          "}",
+          "document.getElementById('sum').textContent = total;"
+        ].join("\n"),
+        explain: "Счётчик i проходит значения 1, 2, 3, 4, 5 включительно (i <= 5), на каждом шаге total += i прибавляет i к сумме, давая 15."
+      },
+      {
+        num: 24,
+        mod: "6",
+        title: "Билет № 24 — list.html",
+        steps: [
+          "В <script> найдите кнопку #add и список #list.",
+          "По событию click создайте <li> через document.createElement('li') и добавьте через list.append(li).",
+          "Нажмите кнопку несколько раз подряд — пункты будут появляться в конце списка."
+        ],
+        code: [
+          "const addBtn = document.getElementById('add');",
+          "const list = document.getElementById('list');",
+          "",
+          "addBtn.addEventListener('click', () => {",
+          "  const li = document.createElement('li');",
+          "  li.textContent = 'Новый пункт';",
+          "  list.append(li);",
+          "});"
+        ].join("\n"),
+        explain: "document.createElement('li') создаёт новый элемент в памяти, textContent записывает в него текст, а list.append(li) вставляет его в конец списка без перезагрузки страницы."
+      }
+    ];
+
+    let activeNum = 1;
+    const listEl = document.getElementById("ticketList");
+    const searchEl = document.getElementById("search");
+    const modEl = document.getElementById("moduleFilter");
+    const badgeEl = document.getElementById("badge");
+    const titleEl = document.getElementById("title");
+    const stepsEl = document.getElementById("steps");
+    const codeEl = document.getElementById("code");
+    const explainEl = document.getElementById("explain");
+    const copyBtn = document.getElementById("copyBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function renderTicket(num) {
+      const t = tickets.find(item => item.num === num) || tickets[0];
+      activeNum = t.num;
+      badgeEl.textContent = "Билет № " + t.num + " · Модуль " + t.mod;
+      titleEl.textContent = t.title;
+      stepsEl.innerHTML = "";
+      t.steps.forEach(step => {
+        const li = document.createElement("li");
+        li.textContent = step;
+        stepsEl.append(li);
+      });
+      codeEl.textContent = t.code;
+      explainEl.textContent = t.explain;
+      prevBtn.disabled = t.num === 1;
+      nextBtn.disabled = t.num === tickets.length;
+      renderList();
+    }
+
+    function renderList() {
+      const q = searchEl.value.trim().toLowerCase();
+      const mod = modEl.value;
+      listEl.innerHTML = "";
+
+      tickets
+        .filter(t => mod === "all" || t.mod === mod)
+        .filter(t =>
+          !q ||
+          t.title.toLowerCase().includes(q) ||
+          t.code.toLowerCase().includes(q) ||
+          t.explain.toLowerCase().includes(q)
+        )
+        .forEach(t => {
+          const btn = document.createElement("button");
+          btn.className = "ticket-btn" + (t.num === activeNum ? " active" : "");
+          btn.textContent = t.title;
+          btn.addEventListener("click", () => renderTicket(t.num));
+          listEl.append(btn);
+        });
+    }
+
+    searchEl.addEventListener("input", renderList);
+    modEl.addEventListener("change", renderList);
+    prevBtn.addEventListener("click", () => {
+      if (activeNum > 1) renderTicket(activeNum - 1);
+    });
+    nextBtn.addEventListener("click", () => {
+      if (activeNum < tickets.length) renderTicket(activeNum + 1);
+    });
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(codeEl.textContent);
+        copyBtn.textContent = "Скопировано!";
+        setTimeout(() => { copyBtn.textContent = "Копировать"; }, 1200);
+      } catch (e) {
+        copyBtn.textContent = "Выделите и Ctrl+C";
+        setTimeout(() => { copyBtn.textContent = "Копировать"; }, 1500);
+      }
+    });
+
+    renderTicket(1);
+  </script>
+</body>
+</html>
